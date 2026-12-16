@@ -1,4 +1,4 @@
-# Proyecto BDV — Observador Pasivo y Plan de Automatización de Compra de Divisas
+# Proyecto  — Observador Pasivo y Plan de Automatización de Compra de Divisas
 
 Documento de contexto y traspaso (*handoff*) para retomar el proyecto desde cualquier otra PC o conversación.
 
