@@ -501,6 +501,7 @@ class PassiveObserver:
             self.last_ui_hash = ui_hash
             self.last_labels = current_labels
             self.last_screen_tag = screen_tag
+            self.write_summary()
 
         if current_image is not None and tracked_buttons:
             visual_changes = self.visual_tracker.update(
@@ -523,6 +524,7 @@ class PassiveObserver:
                     if vis_snapshot_name:
                         extra["snapshot"] = vis_snapshot_name
                     self.log_event("CAMBIO_VISUAL_BOTON", msg, extra)
+                self.write_summary()
 
         self.last_pkg = TARGET_PACKAGE
 
