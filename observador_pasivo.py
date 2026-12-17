@@ -20,7 +20,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 import uiautomator2 as u2
 from PIL import Image, ImageStat
@@ -72,6 +72,8 @@ class NodeSummary:
     enabled: bool
     selected: bool
     bounds: str
+    text: str = ""
+    focused: bool = False
 
     def short_key(self) -> Tuple[str, str, bool, bool, bool]:
         return (self.label, self.cls, self.clickable, self.enabled, self.selected)
@@ -254,9 +256,10 @@ def parse_bdv_hierarchy(xml_text: str) -> Tuple[str, str, List[NodeSummary], str
         clickable = elem.attrib.get("clickable") == "true"
         enabled = elem.attrib.get("enabled") == "true"
         selected = elem.attrib.get("selected") == "true"
+        focused = elem.attrib.get("focused") == "true"
         bounds = elem.attrib.get("bounds") or ""
 
-        if label:
+        if label or cls == "EditText":
             nodes.append(
                 NodeSummary(
                     label=label,
@@ -265,10 +268,12 @@ def parse_bdv_hierarchy(xml_text: str) -> Tuple[str, str, List[NodeSummary], str
                     enabled=enabled,
                     selected=selected,
                     bounds=bounds,
+                    text=txt,
+                    focused=focused,
                 )
             )
             canonical_lines.append(
-                f"{cls}|{label}|c={int(clickable)}|e={int(enabled)}|s={int(selected)}|{bounds}"
+                f"{cls}|{label}|t={txt}|c={int(clickable)}|e={int(enabled)}|s={int(selected)}|{bounds}"
             )
         elif clickable:
             canonical_lines.append(f"{cls}|<sin_texto>|c=1|e={int(enabled)}|{bounds}")
@@ -344,10 +349,12 @@ class PassiveObserver:
         output_root: Path,
         interval: float,
         save_screenshots: bool,
+        on_bdv_frame: Optional[Callable[["PassiveObserver", str, List[NodeSummary], float], None]] = None,
     ) -> None:
         self.serial = serial
         self.interval = interval
         self.save_screenshots = save_screenshots
+        self.on_bdv_frame = on_bdv_frame
 
         session_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         self.session_dir = output_root / session_name
@@ -525,6 +532,9 @@ class PassiveObserver:
                         extra["snapshot"] = vis_snapshot_name
                     self.log_event("CAMBIO_VISUAL_BOTON", msg, extra)
                 self.write_summary()
+
+        if self.on_bdv_frame is not None:
+            self.on_bdv_frame(self, screen_tag, nodes, now)
 
         self.last_pkg = TARGET_PACKAGE
 
