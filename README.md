@@ -72,13 +72,16 @@ Ejecutar `observador_pasivo.py` mientras el usuario intenta comprar manualmente 
    - En Xiaomi/MIUI, para la fase futura de automatización táctil, activar también **"Depuración USB (Ajustes de seguridad)"** en Opciones de Desarrollador.
 
 ### Paso inmediato para capturar datos reales en vivo
-1. Abrir la app del Banco de Venezuela e iniciar sesión.
-2. Iniciar el observador pasivo:
-   ```bash
-   .venv/bin/python observador_pasivo.py
+1. Conectar el Xiaomi por USB y verificar en una terminal nueva que todo esté listo:
+   ```powershell
+   .\.venv\Scripts\python.exe verificar_entorno.py
    ```
-   *(Agregar `--capturas` si se desea intentar guardar también PNG por cada cambio de pantalla).*
-3. Realizar los intentos manuales normalmente y detener con `Ctrl+C` al terminar. Se generará `logs_observacion/<fecha>/resumen.txt`, `eventos.jsonl` y `snapshots/*.xml`.
+2. Abrir la app del Banco de Venezuela e iniciar sesión.
+3. Iniciar el observador pasivo **con capturas visuales** (clave para detectar cambios de color en botones como `Continuar` que mantienen `enabled="true"` en XML):
+   ```powershell
+   .\.venv\Scripts\python.exe observador_pasivo.py --capturas
+   ```
+4. Realizar los intentos manuales normalmente y detener con `Ctrl+C` al terminar. Se generará `logs_observacion/<fecha>/resumen.txt`, `eventos.jsonl` y `snapshots/*.xml` (+ `*.png`).
 
 ---
 
@@ -92,7 +95,7 @@ Si abres un nuevo chat en otra PC, puedes darle esta indicación al asistente:
 
 ## 6. Hoja de ruta (Fase 2 — Implementación tras capturar sesión real)
 
-1. Analizar `resumen.txt`, `eventos.jsonl` y `snapshots/*.xml` de la sesión real en horario cambiario.
-2. Completar [FLUJO_COMPRA_DIVISAS.md](FLUJO_COMPRA_DIVISAS.md) con selectores del Paso 2, biometría, confirmación final, errores y cooldowns reales.
-3. Implementar detector de estados de pantalla + lector de saldos (`Inicio`) + máquina de estados con recuperación automática, jitter humano, alerta sonora para huella y verificación anti-duplicados.
-4. Probar primero en **modo *dry-run*** (sin pulsar el botón final de compra) y luego ejecutar pruebas controladas con monto configurado por el usuario.
+1. Analizar `resumen.txt`, `eventos.jsonl` y `snapshots/*.xml` (+ `*.png`) de la sesión real en horario cambiario.
+2. Completar [FLUJO_COMPRA_DIVISAS.md](FLUJO_COMPRA_DIVISAS.md) con selectores del Paso 2, biometría, confirmación final, errores y cooldowns reales (XML y visuales).
+3. Implementar asistente/bot de **llenado rápido de formulario** como máquina de estados (selección automática de `Cuenta destino`, ingreso de `Monto`, selección en Paso 2 de `Destino de los fondos` / `Actividad Economica`, recuperación automática si expulsa a `Inicio`, detección rápida de disponibilidad tras cooldown y pausa con alerta cuando requiera huella o confirmación).
+4. Probar primero en **modo *dry-run*** (llenado sin pulsar el envío final) y luego ejecutar pruebas controladas con monto configurado por el usuario.
